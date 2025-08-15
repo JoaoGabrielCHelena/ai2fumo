@@ -61,4 +61,28 @@ if (body) {
             node.textContent = node.textContent.replace(regex, (match) => terms[match]);
         }
     }
+
+    function replaceTextInNode(node) {
+        if (node.nodeType === Node.TEXT_NODE) {
+            node.textContent = node.textContent.replace(regex, (match) => terms[match]);
+        } else {
+            node.childNodes.forEach(replaceTextInNode);
+        }
+    }
+
+
+    const observer = new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        for (const node of mutation.addedNodes) {
+          if (node.parentNode && !node.parentNode.isContentEditable) {
+              replaceTextInNode(node);
+          }
+        }
+      }
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+    });
 }
