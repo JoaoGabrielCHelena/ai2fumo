@@ -51,38 +51,29 @@ if (body) {
 
     const regex = new RegExp(Object.keys(terms).join("|"), "g");
 
-    const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
-
-    while (walker.nextNode()) {
-        const node = walker.currentNode;
-
-        // Don't substitute text in input boxes
-        if (!node.parentNode.isContentEditable) {
-            node.textContent = node.textContent.replace(regex, (match) => terms[match]);
-        }
-    }
-
     function replaceTextInNode(node) {
         if (node.nodeType === Node.TEXT_NODE) {
-            node.textContent = node.textContent.replace(regex, (match) => terms[match]);
+            // Don't substitute text in input boxes
+            if (!node.parentNode?.isContentEditable) {
+                node.textContent = node.textContent.replace(regex, (match) => terms[match]);
+            }
         } else {
             node.childNodes.forEach(replaceTextInNode);
         }
     }
 
+    replaceTextInNode(body)
 
     const observer = new MutationObserver((mutations) => {
-      for (const mutation of mutations) {
-        for (const node of mutation.addedNodes) {
-          if (node.parentNode && !node.parentNode.isContentEditable) {
-              replaceTextInNode(node);
-          }
+        for (const mutation of mutations) {
+            for (const node of mutation.addedNodes) {
+                replaceTextInNode(node);
+            }
         }
-      }
     });
 
     observer.observe(document.body, {
-      childList: true,
-      subtree: true,
+        childList: true,
+        subtree: true,
     });
 }
